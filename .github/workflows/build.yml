@@ -1,0 +1,44 @@
+name: Build Windows PC Software
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "windows/**"
+      - "index.html"
+      - ".github/workflows/build.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Publish Windows app
+        shell: pwsh
+        run: |
+          dotnet publish windows/RDBPdfViewer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist/app
+          Compress-Archive -Path dist/app/RDB-PDF-Viewer.exe -DestinationPath dist/RDB-PDF-Viewer-Windows.zip -Force
+          Get-FileHash dist/RDB-PDF-Viewer-Windows.zip -Algorithm SHA256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RDB-PDF-Viewer-Windows
+          path: dist/RDB-PDF-Viewer-Windows.zip
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0
+          name: RDB PDF Viewer v1.0 - free download
+          body: |
+            Free PDF viewer for Windows PC by RDB.BD. Unzip and run RDB-PDF-Viewer.exe - no installation needed. Files open on your own computer only, nothing is uploaded.
+
+            Support our humanitarian work: https://rdb-bd.github.io/donate/
+            Send Money +8801338708601 (bKash/Nagad/Rocket/Upay), reference: RDB Donation
+
+            Licensed under Apache-2.0 with mandatory RDB.BD credit.
+          files: dist/RDB-PDF-Viewer-Windows.zip
