@@ -8,9 +8,9 @@
     <AssemblyName>RDB-PDF-Viewer</AssemblyName>
     <RootNamespace>RDBPdfViewer</RootNamespace>
     <ApplicationIcon>icon.ico</ApplicationIcon>
-    <Version>1.0.1</Version>
-    <FileVersion>1.0.1.0</FileVersion>
-    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <Version>1.0.2</Version>
+    <FileVersion>1.0.2.0</FileVersion>
+    <AssemblyVersion>1.0.2.0</AssemblyVersion>
     <Copyright>Copyright 2026 RDB.BD</Copyright>
     <Company>RDB.BD</Company>
     <Product>RDB PDF Viewer</Product>
