@@ -1,6 +1,6 @@
 # RDB PDF Viewer
 
-[![Download Windows](https://img.shields.io/badge/Download-Windows%20PC%20Software-0B4A33?style=for-the-badge)](https://github.com/rdb-bd/rdb-pdf-viewer/releases/latest/download/RDB-PDF-Viewer-Windows.zip)
+[![Download Windows](https://img.shields.io/badge/Download-Windows%20Installer-0B4A33?style=for-the-badge)](https://github.com/rdb-bd/rdb-pdf-viewer/releases/latest/download/RDB-PDF-Viewer-Setup.exe)
 [![Donation](https://img.shields.io/badge/Donation-Support%20RDB.BD-C8312B?style=for-the-badge)](https://rdb-bd.github.io/donate/)
 [![License](https://img.shields.io/badge/License-Apache--2.0-blue?style=for-the-badge)](LICENSE)
 
@@ -8,9 +8,9 @@ A free PDF viewer for Windows PC by **RDB.BD**. Open PDF files from your compute
 
 ## Download
 
-**[Download RDB PDF Viewer for Windows (ZIP)](https://github.com/rdb-bd/rdb-pdf-viewer/releases/latest/download/RDB-PDF-Viewer-Windows.zip)**
+**[Download RDB PDF Viewer Installer for Windows](https://github.com/rdb-bd/rdb-pdf-viewer/releases/latest/download/RDB-PDF-Viewer-Setup.exe)**
 
-Unzip it and run `RDB-PDF-Viewer.exe`. No installation needed. You can also open a PDF by dragging it onto the app window, or pass a PDF file path to the exe.
+Run the installer and follow the setup wizard, like normal Windows software. A portable ZIP (`RDB-PDF-Viewer-Windows.zip`) is also available in the latest release. You can open a PDF by dragging it onto the app window.
 
 If Windows SmartScreen warns you because the app is unsigned, choose **More info** then **Run anyway**. This is normal for free open-source software without a paid code-signing certificate.
 
