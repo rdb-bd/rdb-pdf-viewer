@@ -39,8 +39,8 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.1
-          name: RDB PDF Viewer v1.0.1 - free download
+          tag_name: v1.0.2
+          name: RDB PDF Viewer v1.0.2 - free download
           body: |
             Free PDF viewer for Windows PC by RDB.BD.
 
