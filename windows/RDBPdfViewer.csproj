@@ -8,16 +8,16 @@
     <AssemblyName>RDB-PDF-Viewer</AssemblyName>
     <RootNamespace>RDBPdfViewer</RootNamespace>
     <ApplicationIcon>icon.ico</ApplicationIcon>
-    <Version>1.0.2</Version>
-    <FileVersion>1.0.2.0</FileVersion>
-    <AssemblyVersion>1.0.2.0</AssemblyVersion>
+    <Version>1.0.3</Version>
+    <FileVersion>1.0.3.0</FileVersion>
+    <AssemblyVersion>1.0.3.0</AssemblyVersion>
     <Copyright>Copyright 2026 RDB.BD</Copyright>
     <Company>RDB.BD</Company>
     <Product>RDB PDF Viewer</Product>
     <Description>Free PDF viewer for Windows by RDB.BD</Description>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3903.40" />
     <EmbeddedResource Include="index.html" />
   </ItemGroup>
 </Project>

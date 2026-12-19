@@ -16,7 +16,8 @@ internal static class Program
 
 internal sealed class MainForm : Form
 {
-    private readonly WebView2 _webView = new() { Dock = DockStyle.Fill };
+    private readonly WebView2 _webView = new() { Dock = DockStyle.Fill, Visible = false };
+    private readonly Panel _splash = new() { Dock = DockStyle.Fill, BackColor = Color.FromArgb(11, 74, 51) };
     private readonly string? _initialPdf;
 
     public MainForm(string? initialPdf)
@@ -27,7 +28,18 @@ internal sealed class MainForm : Form
         Height = 860;
         MinimumSize = new Size(860, 600);
         StartPosition = FormStartPosition.CenterScreen;
+        var splashLabel = new Label
+        {
+            Text = "RDB PDF Viewer",
+            ForeColor = Color.White,
+            Font = new Font("Segoe UI", 28, FontStyle.Bold),
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleCenter
+        };
+        _splash.Controls.Add(splashLabel);
         Controls.Add(_webView);
+        Controls.Add(_splash);
+        _splash.BringToFront();
         Load += async (_, _) =>
         {
             try { await InitializeAsync(); }
@@ -73,12 +85,21 @@ internal sealed class MainForm : Form
             "RDBPdfViewer");
         Directory.CreateDirectory(appDir);
         string indexPath = Path.Combine(appDir, "index.html");
-        await File.WriteAllTextAsync(indexPath, ReadEmbeddedHtml());
+        string html = ReadEmbeddedHtml();
+        if (!File.Exists(indexPath) || new FileInfo(indexPath).Length != System.Text.Encoding.UTF8.GetByteCount(html))
+        {
+            await File.WriteAllTextAsync(indexPath, html);
+        }
         core.NavigationCompleted += async (_, e) =>
         {
-            if (e.IsSuccess && !string.IsNullOrWhiteSpace(_initialPdf) && File.Exists(_initialPdf))
+            if (e.IsSuccess)
             {
-                await OpenPdfAsync(_initialPdf);
+                _webView.Visible = true;
+                _splash.Visible = false;
+                if (!string.IsNullOrWhiteSpace(_initialPdf) && File.Exists(_initialPdf))
+                {
+                    await OpenPdfAsync(_initialPdf);
+                }
             }
         };
         core.Navigate(new Uri(indexPath).AbsoluteUri);
