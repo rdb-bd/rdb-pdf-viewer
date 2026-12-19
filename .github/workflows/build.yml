@@ -22,23 +22,36 @@ jobs:
       - name: Publish Windows app
         shell: pwsh
         run: |
-          dotnet publish windows/RDBPdfViewer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist/app
-          Compress-Archive -Path dist/app/RDB-PDF-Viewer.exe -DestinationPath dist/RDB-PDF-Viewer-Windows.zip -Force
-          Get-FileHash dist/RDB-PDF-Viewer-Windows.zip -Algorithm SHA256
+          dotnet publish windows/RDBPdfViewer.csproj -c Release -r win-x64 --self-contained true -o dist/app
+          Compress-Archive -Path dist/app/* -DestinationPath dist/RDB-PDF-Viewer-Windows.zip -Force
+      - name: Build installer
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" windows\installer.iss
+          Get-ChildItem dist
       - uses: actions/upload-artifact@v4
         with:
           name: RDB-PDF-Viewer-Windows
-          path: dist/RDB-PDF-Viewer-Windows.zip
+          path: |
+            dist/RDB-PDF-Viewer-Setup.exe
+            dist/RDB-PDF-Viewer-Windows.zip
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0
-          name: RDB PDF Viewer v1.0 - free download
+          tag_name: v1.0.1
+          name: RDB PDF Viewer v1.0.1 - free download
           body: |
-            Free PDF viewer for Windows PC by RDB.BD. Unzip and run RDB-PDF-Viewer.exe - no installation needed. Files open on your own computer only, nothing is uploaded.
+            Free PDF viewer for Windows PC by RDB.BD.
+
+            Recommended: download RDB-PDF-Viewer-Setup.exe and install it like normal software. A portable ZIP is also available.
+
+            Files open on your own computer only, nothing is uploaded.
 
             Support our humanitarian work: https://rdb-bd.github.io/donate/
             Send Money +8801338708601 (bKash/Nagad/Rocket/Upay), reference: RDB Donation
 
             Licensed under Apache-2.0 with mandatory RDB.BD credit.
-          files: dist/RDB-PDF-Viewer-Windows.zip
+          files: |
+            dist/RDB-PDF-Viewer-Setup.exe
+            dist/RDB-PDF-Viewer-Windows.zip
