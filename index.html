@@ -80,11 +80,13 @@ svg{display:block}
 /* ── Main layout ── */
 .workspace{flex:1;display:flex;min-height:0;position:relative}
 .sidebar{width:196px;flex:none;background:var(--panel);border-right:1px solid var(--line);
-  display:flex;flex-direction:column;min-height:0;transition:margin .2s}
+  display:flex;flex-direction:column;min-height:0;transition:margin .28s cubic-bezier(.22,.8,.28,1)}
 .sidebar.hidden{margin-left:-197px}
 .sidebar-head{padding:12px 14px 8px;font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted)}
 .thumbs{flex:1;overflow-y:auto;padding:4px 14px 16px;display:flex;flex-direction:column;gap:14px;align-items:center}
-.thumb{border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;width:100%}
+.thumb{border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;border-radius:6px;transition:transform .15s}
+.thumb:hover{transform:translateY(-1px)}
+.thumb .frame{width:140px;max-width:100%;aspect-ratio:1/1.32;background:linear-gradient(100deg,#fff 40%,#eef2ee 50%,#fff 60%);background-size:200% 100%}
 .thumb .frame{background:#fff;border:2px solid var(--line);border-radius:3px;overflow:hidden;line-height:0;max-width:100%}
 .thumb canvas{max-width:100%;height:auto}
 .thumb span{font-size:12px;color:var(--muted);font-weight:600;font-family:"IBM Plex Mono",monospace}
@@ -93,7 +95,7 @@ svg{display:block}
 @media (prefers-color-scheme: dark){.thumb.active span{color:#9FD8B8}}
 .thumbs-empty{font-size:13px;color:var(--muted);text-align:center;padding:22px 6px;line-height:1.55}
 
-.viewer{flex:1;overflow:auto;background:var(--viewer);position:relative;min-width:0;
+.viewer{flex:1;overflow:auto;background:var(--viewer);position:relative;min-width:0;scroll-behavior:smooth;overscroll-behavior:contain;scrollbar-gutter:stable;
   background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:22px 22px}
 .page-wrap{display:none;margin:26px auto;width:max-content;max-width:calc(100% - 32px)}
 .page-wrap.show{display:block}
@@ -118,8 +120,9 @@ svg{display:block}
 .btn-outline{background:transparent;color:var(--green);border-color:var(--green)}
 .btn-outline:hover{background:var(--green-soft)}
 @media (prefers-color-scheme: dark){.btn-outline{color:#9FD8B8;border-color:#9FD8B8}}
-.drop-hint{margin-top:18px;border:1.5px dashed var(--line);border-radius:9px;padding:14px 16px;
-  display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13.5px;background:var(--panel)}
+.drop-hint{margin-top:18px;border:1.5px dashed var(--line);border-radius:9px;padding:16px;width:100%;text-align:left;font:inherit;cursor:pointer;
+  display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13.5px;background:var(--panel);transition:border-color .15s,background .15s,color .15s}
+.drop-hint:hover,.drop-hint:focus-visible{border-color:var(--green);color:var(--green);background:var(--green-soft)}
 .empty-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
 .empty-col{padding:24px 40px 30px}
 .empty-col + .empty-col{border-left:1px solid var(--line)}
@@ -158,13 +161,39 @@ kbd{font-family:"IBM Plex Mono",monospace;font-size:11.5px;background:var(--pane
   transition:.25s;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.err{background:var(--red)}
-.loading{position:fixed;inset:0;background:rgba(8,30,20,.55);z-index:65;display:none;place-items:center;color:#fff}
+.loading{position:fixed;inset:0;background:rgba(8,30,20,.72);backdrop-filter:blur(3px);z-index:65;display:none;place-items:center;color:#fff;padding:20px}
 .loading.show{display:grid}
-.loading .inner{text-align:center;font-weight:600}
+.loading .inner{text-align:center;font-weight:600;background:rgba(8,56,38,.92);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:28px 34px;max-width:min(440px,92vw);box-shadow:var(--shadow)}
+.loading-file{font-size:13px;font-weight:500;color:rgba(255,255,255,.82);margin-top:6px;word-break:break-all}
+.loading-bar{height:4px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:18px}
+.loading-bar i{display:block;height:100%;width:42%;border-radius:99px;background:#fff;animation:loadSlide 1.1s ease-in-out infinite alternate}
+@keyframes loadSlide{from{transform:translateX(-30%)}to{transform:translateX(170%)}}
 .spinner{width:42px;height:42px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;
   margin:0 auto 14px;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion: reduce){.spinner{animation-duration:2s}.toast,.sidebar{transition:none}}
+@media (prefers-reduced-motion: reduce){.spinner{animation-duration:2s}.toast,.sidebar,.thumb{transition:none}.viewer{scroll-behavior:auto}.loading-bar i,.opening-sheet::after{animation:none}.page-sheet.page-in{animation:none}}
+/* ── Opening skeleton / error banner / page pill ── */
+.opening{display:grid;place-items:center;padding:34px 18px 54px}
+.opening[hidden]{display:none}
+.opening-sheet{width:min(560px,92%);aspect-ratio:1/1.414;background:#fff;border-radius:3px;box-shadow:var(--shadow);padding:9% 10%;position:relative;overflow:hidden}
+.opening-sheet::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(11,74,51,.08) 50%,transparent 70%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+@keyframes shimmer{from{background-position:180% 0}to{background-position:-80% 0}}
+.sk{height:13px;border-radius:4px;background:#E3E9E4;margin-bottom:15px}
+.sk.head{height:34px;width:62%;background:#CFE0D4;margin-bottom:26px}
+.sk.w90{width:90%}.sk.w75{width:75%}.sk.w55{width:55%}
+.opening p{color:#fff;font-weight:600;font-size:14.5px;margin:20px 0 0;text-align:center;word-break:break-all;max-width:92%}
+.page-sheet.page-in{animation:pageIn .22s ease-out}
+@keyframes pageIn{from{opacity:.25;transform:translateY(5px)}to{opacity:1;transform:none}}
+.error-banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#FFF3F2;color:#7A1D19;border-bottom:1px solid #F0C6C2;padding:11px 16px;font-size:14px;font-weight:600;flex:none;z-index:24}
+.error-banner[hidden]{display:none}
+@media (prefers-color-scheme: dark){.error-banner{background:#3A201E;color:#F3C6C2;border-color:#5C3532}}
+.error-banner .spacer{flex:1}
+.error-banner button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:7px;padding:7px 13px;font-weight:700;font-size:13px;min-height:36px}
+.error-banner button:hover{background:rgba(200,49,43,.1)}
+.page-pill{position:fixed;left:50%;bottom:98px;transform:translate(-50%,10px);background:rgba(8,56,38,.94);color:#fff;
+  padding:7px 16px;border-radius:99px;font-size:13px;font-weight:700;z-index:45;opacity:0;pointer-events:none;transition:.22s;box-shadow:var(--shadow)}
+.page-pill.show{opacity:1;transform:translate(-50%,0)}
+.doc-title .none{color:rgba(255,255,255,.62);font-weight:500}
 
 #printArea{display:none}
 @media print{
@@ -294,6 +323,10 @@ kbd{font-family:"IBM Plex Mono",monospace;font-size:11.5px;background:var(--pane
   </div>
   <div class="spacer"></div>
   <div class="tgroup">
+    <button class="tbtn" id="closeDocBtn" type="button" disabled>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+      <span class="lbl" data-i18n="closeDoc">Close</span>
+    </button>
     <button class="tbtn" id="downloadBtn" type="button" disabled>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>
       <span class="lbl" data-i18n="saveCopy">Save copy</span>
@@ -322,6 +355,13 @@ kbd{font-family:"IBM Plex Mono",monospace;font-size:11.5px;background:var(--pane
   </button>
 </div>
 
+<div class="error-banner" id="errorBanner" role="alert" hidden>
+  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+  <span id="errorText"></span><span class="spacer"></span>
+  <button type="button" id="errorOpenBtn" data-i18n="openAnother">Open another PDF</button>
+  <button type="button" id="errorDismissBtn" data-i18n="dismiss">Dismiss</button>
+</div>
+
 <div class="workspace">
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-head" data-i18n="pages">Pages</div>
@@ -347,10 +387,10 @@ kbd{font-family:"IBM Plex Mono",monospace;font-size:11.5px;background:var(--pane
               <span data-i18n="trySample">Try the sample PDF</span>
             </button>
           </div>
-          <div class="drop-hint">
+          <button class="drop-hint" id="dropHintBtn" type="button">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg>
             <span data-i18n="dropHint">Or drag &amp; drop a PDF file anywhere on this window.</span>
-          </div>
+          </button>
         </div>
         <div class="empty-grid">
           <div class="empty-col">
@@ -375,6 +415,14 @@ kbd{font-family:"IBM Plex Mono",monospace;font-size:11.5px;background:var(--pane
         <span data-i18n="privacy">Private by design: PDFs are read locally in your browser. Nothing is sent to a server, and RDB.BD never sees your documents.</span>
       </p>
     </section>
+
+    <div class="opening" id="openingState" hidden aria-live="polite">
+      <div class="opening-sheet" aria-hidden="true">
+        <div class="sk head"></div><div class="sk w90"></div><div class="sk"></div><div class="sk w75"></div>
+        <div class="sk w90"></div><div class="sk w55"></div><div class="sk"></div><div class="sk w75"></div>
+      </div>
+      <p id="openingLabel">Opening PDF…</p>
+    </div>
 
     <div class="page-wrap" id="pageWrap">
       <div class="page-sheet" id="pageSheet">
@@ -402,7 +450,8 @@ kbd{font-family:"IBM Plex Mono",monospace;font-size:11.5px;background:var(--pane
     <p data-i18n="dropText">It opens instantly on this device — no upload.</p>
   </div>
 </div>
-<div class="loading" id="loading"><div class="inner"><div class="spinner"></div><div id="loadingText">Opening PDF…</div></div></div>
+<div class="loading" id="loading" aria-live="polite"><div class="inner"><div class="spinner"></div><div id="loadingText">Opening PDF…</div><div class="loading-file" id="loadingFile"></div><div class="loading-bar" aria-hidden="true"><i></i></div></div></div>
+<div class="page-pill" id="pagePill" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="print-modal" id="printModal" role="dialog" aria-modal="true">
   <div class="print-head">
@@ -442,7 +491,9 @@ typeToSearch:"Type to search this document",opened:function(n){return "Opened "+
 errNotPdf:"That file is not a PDF. Please choose a .pdf file.",
 errOpen:"Could not open this PDF. It may be damaged or password-protected.",
 errLib:"The PDF engine could not load. Check your connection and reload.",
-sampleName:"RDB-Sample.pdf"},
+sampleName:"RDB-Sample.pdf",closeDoc:"Close",openingFile:function(n){return "Opening "+n+"…";},
+pagesCount:function(n){return n+(n===1?" page":" pages");},resumePage:function(n){return "left at page "+n;},
+openAnother:"Open another PDF",dismiss:"Dismiss",welcomeBack:"Welcome — open a PDF to start reading."},
 bn:{sample:"নমুনা PDF",open:"PDF খুলুন",donate:"ডোনেশন",thumbnails:"থাম্বনেইল",firstPage:"প্রথম পেজ",
 prevPage:"আগের পেজ",nextPage:"পরের পেজ",lastPage:"শেষ পেজ",zoomOut:"জুম আউট",zoomIn:"জুম ইন",
 fitWidth:"প্রস্থে ফিট",fitPage:"পেজে ফিট",rotate:"ঘোরান",search:"খুঁজুন",saveCopy:"কপি সেভ",print:"প্রিন্ট",
@@ -464,7 +515,9 @@ typeToSearch:"ডকুমেন্টে খুঁজতে লিখুন",op
 errNotPdf:"এটি PDF ফাইল নয়। অনুগ্রহ করে .pdf ফাইল বেছে নিন।",
 errOpen:"এই PDF খোলা যায়নি। ফাইলটি ক্ষতিগ্রস্ত বা পাসওয়ার্ড-সুরক্ষিত হতে পারে।",
 errLib:"PDF ইঞ্জিন লোড হয়নি। সংযোগ যাচাই করে আবার লোড করুন।",
-sampleName:"RDB-Sample.pdf"}};
+sampleName:"RDB-Sample.pdf",closeDoc:"বন্ধ করুন",openingFile:function(n){return n+" খোলা হচ্ছে…";},
+pagesCount:function(n){return n+" পেজ";},resumePage:function(n){return n+" নম্বর পেজে ছিলেন";},
+openAnother:"অন্য PDF খুলুন",dismiss:"বন্ধ করুন",welcomeBack:"স্বাগতম — পড়া শুরু করতে একটি PDF খুলুন।"}};
 var lang="en";
 function t(k){return STR[lang][k];}
 function applyLang(){
@@ -474,6 +527,7 @@ function applyLang(){
   document.querySelectorAll("[data-i18n-title]").forEach(function(el){el.title=t(el.getAttribute("data-i18n-title"));});
   $("langEn").classList.toggle("active",lang==="en");
   $("langBn").classList.toggle("active",lang==="bn");
+  if(isOpening)$("openingLabel").textContent=t("openingFile")(openingName);
   updateStatus(); renderRecent();
   if(searchState.query) updateSearchCount();
 }
@@ -483,7 +537,9 @@ $("langBn").addEventListener("click",function(){lang="bn";applyLang();});
 /* ── State ── */
 var pdfDoc=null, currentPage=1, totalPages=0, scale=1, rotation=0, fitMode=null;
 var fileName="", fileSize=0, fileBuffer=null, renderTask=null, pageTextCache={};
-var recentFiles=[]; /* in-session only: name, size, time, buffer */
+var recentFiles=[]; /* in-session only: name, size, time, buffer, pages, lastPage */
+var docPositions={}; /* in-session only: "name|size" -> {page,scale,fitMode,rotation} */
+var isOpening=false, renderSeq=0, pagePillTimer=null, openingName="", openingSeq=0;
 var searchState={query:"",matches:[],index:-1};
 
 if(window.pdfjsLib){
@@ -497,9 +553,32 @@ function toast(msg,isErr){
   clearTimeout(toastTimer);
   toastTimer=setTimeout(function(){el.className="toast";},3400);
 }
-function setLoading(on,text){
+function setLoading(on,text,file){
   $("loading").classList.toggle("show",!!on);
   if(text)$("loadingText").textContent=text;
+  $("loadingFile").textContent=file||"";
+}
+function showError(msg){
+  $("errorText").textContent=msg;
+  $("errorBanner").hidden=false;
+}
+function hideError(){$("errorBanner").hidden=true;}
+function showPagePill(){
+  if(!pdfDoc||isOpening)return;
+  var pill=$("pagePill");
+  pill.textContent=t("pageOf")(currentPage,totalPages);
+  pill.classList.add("show");
+  clearTimeout(pagePillTimer);
+  pagePillTimer=setTimeout(function(){pill.classList.remove("show");},1500);
+}
+function positionKey(name,size){return name+"|"+size;}
+function savePosition(){
+  if(!pdfDoc||!fileName)return;
+  docPositions[positionKey(fileName,fileSize)]=
+    {page:currentPage,scale:scale,fitMode:fitMode,rotation:rotation};
+  recentFiles.forEach(function(r){
+    if(r.name===fileName&&r.size===fileSize){r.lastPage=currentPage;r.pages=totalPages;}
+  });
 }
 function fmtSize(n){
   if(n<1024)return n+" B";
@@ -510,9 +589,11 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 
 /* ── Recent files (this session) ── */
-function rememberRecent(name,size,buffer){
-  recentFiles=recentFiles.filter(function(r){return r.name!==name;});
-  recentFiles.unshift({name:name,size:size,time:new Date(),buffer:buffer});
+function rememberRecent(name,size,buffer,pages){
+  var old=recentFiles.filter(function(r){return r.name===name&&r.size===size;})[0];
+  recentFiles=recentFiles.filter(function(r){return !(r.name===name&&r.size===size);});
+  recentFiles.unshift({name:name,size:size,time:new Date(),buffer:buffer,
+    pages:pages||(old&&old.pages)||0,lastPage:(old&&old.lastPage)||1});
   if(recentFiles.length>6)recentFiles.length=6;
   renderRecent();
 }
@@ -526,8 +607,10 @@ function renderRecent(){
     var b=document.createElement("button");
     b.type="button"; b.className="recent-item";
     var time=r.time.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+    var meta=fmtSize(r.size)+(r.pages?" · "+t("pagesCount")(r.pages):"")+
+      (r.lastPage>1?" · "+t("resumePage")(r.lastPage):"")+" · "+time;
     b.innerHTML='<span class="ric"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>'+
-      '<span><span class="rname">'+esc(r.name)+'</span><div class="rmeta">'+fmtSize(r.size)+" · "+time+"</div></span>";
+      '<span><span class="rname">'+esc(r.name)+'</span><div class="rmeta">'+esc(meta)+"</div></span>";
     b.addEventListener("click",function(){loadPdf(r.buffer.slice(0),r.name,r.size);});
     box.appendChild(b);
   });
@@ -537,42 +620,126 @@ function renderRecent(){
 function openPicker(){$("fileInput").click();}
 $("openBtnTop").addEventListener("click",openPicker);
 $("openBtnHero").addEventListener("click",openPicker);
+$("dropHintBtn").addEventListener("click",openPicker);
+$("errorOpenBtn").addEventListener("click",function(){hideError();openPicker();});
+$("errorDismissBtn").addEventListener("click",hideError);
 $("fileInput").addEventListener("change",function(e){
   var f=e.target.files&&e.target.files[0];
   e.target.value="";
   if(f)readFile(f);
 });
 function readFile(f){
-  if(!/\.pdf$/i.test(f.name)&&f.type!=="application/pdf"){toast(t("errNotPdf"),true);return;}
-  setLoading(true,t("opening"));
-  f.arrayBuffer().then(function(buf){loadPdf(buf,f.name,f.size);})
-   .catch(function(){setLoading(false);toast(t("errOpen"),true);});
+  if(!/\.pdf$/i.test(f.name)&&f.type!=="application/pdf"){showError(t("errNotPdf"));return;}
+  hideError();
+  /* Clear the old document from view right now, before the file is even read,
+     so the previous page (or sample) never lingers behind the new one. */
+  var seq=beginOpening(f.name);
+  f.arrayBuffer().then(function(buf){
+    if(seq!==openingSeq)return; /* a newer file was chosen meanwhile */
+    loadPdf(buf,f.name,f.size,true);
+  }).catch(function(){failOpening(t("errOpen"),seq);});
 }
-function loadPdf(buffer,name,size){
-  if(!window.pdfjsLib){setLoading(false);toast(t("errLib"),true);return;}
-  setLoading(true,t("opening"));
-  var data=new Uint8Array(buffer.slice(0));
-  pdfjsLib.getDocument({data:data,isEvalSupported:false}).promise.then(function(doc){
-    pdfDoc=doc; totalPages=doc.numPages; currentPage=1; rotation=0; fitMode="width";
-    fileName=name; fileSize=size; fileBuffer=buffer; pageTextCache={};
-    searchState={query:"",matches:[],index:-1}; $("searchInput").value=""; $("searchCount").textContent="";
-    rememberRecent(name,size,buffer);
+/* Snapshot of the document currently on screen, kept so a failed open can restore it. */
+var prevDoc=null;
+function beginOpening(name){
+  if(isOpening&&openingName===name)return openingSeq;
+  savePosition();
+  prevDoc=pdfDoc?{doc:pdfDoc,page:currentPage,total:totalPages,scale:scale,rotation:rotation,
+    fitMode:fitMode,name:fileName,size:fileSize,buffer:fileBuffer}:null;
+  isOpening=true; openingName=name; openingSeq++;
+  hideError();
+  $("emptyState").style.display="none";
+  $("pageWrap").classList.remove("show");
+  var canvas=$("pageCanvas");
+  canvas.width=0; canvas.height=0; canvas.style.width=""; canvas.style.height="";
+  $("hlLayer").innerHTML="";
+  $("openingLabel").textContent=t("openingFile")(name);
+  $("openingState").hidden=false;
+  $("thumbs").innerHTML='<div class="thumbs-empty">'+esc(t("openingFile")(name))+"</div>";
+  $("docTitle").innerHTML="<b>"+esc(name)+"</b>";
+  $("statusFile").textContent=t("openingFile")(name);
+  $("statusPage").textContent=""; $("statusZoom").textContent="";
+  $("pagePill").classList.remove("show");
+  setControlsEnabled(false);
+  $("pageTotal").textContent="–";
+  setLoading(true,t("opening"),name);
+  $("viewer").scrollTo({top:0,left:0,behavior:"instant"});
+  return openingSeq;
+}
+function failOpening(msg,seq){
+  if(seq&&seq!==openingSeq)return;
+  isOpening=false; openingName="";
+  setLoading(false);
+  $("openingState").hidden=true;
+  if(prevDoc){
+    pdfDoc=prevDoc.doc; currentPage=prevDoc.page; totalPages=prevDoc.total;
+    scale=prevDoc.scale; rotation=prevDoc.rotation; fitMode=prevDoc.fitMode;
+    fileName=prevDoc.name; fileSize=prevDoc.size; fileBuffer=prevDoc.buffer;
+    prevDoc=null;
     $("emptyState").style.display="none";
     $("pageWrap").classList.add("show");
-    $("docTitle").innerHTML="<b>"+esc(name)+"</b>";
+    $("docTitle").innerHTML="<b>"+esc(fileName)+"</b>";
     setControlsEnabled(true);
     buildThumbnails();
-    return renderCurrent(true);
-  }).then(function(){
-    setLoading(false);
-    toast(t("opened")(name));
-  }).catch(function(err){
-    console.error(err); setLoading(false); toast(t("errOpen"),true);
-  });
+    renderCurrent(false);
+  }else{
+    pdfDoc=null; totalPages=0; fileName=""; fileSize=0; fileBuffer=null;
+    $("emptyState").style.display="";
+    $("pageWrap").classList.remove("show");
+    $("docTitle").innerHTML='<span class="none">'+esc(t("noFile"))+"</span>";
+    $("thumbs").innerHTML='<div class="thumbs-empty">'+esc(t("thumbsEmpty"))+"</div>";
+    setControlsEnabled(false);
+    renderRecent(); updateStatus();
+  }
+  showError(msg);
+}
+function loadPdf(buffer,name,size,alreadyOpening){
+  if(!window.pdfjsLib){
+    if(!alreadyOpening)beginOpening(name);
+    failOpening(t("errLib")); return;
+  }
+  if(!alreadyOpening)beginOpening(name);
+  var seq=openingSeq;
+  var saved=docPositions[positionKey(name,size)];
+  /* Let the loading state paint first, then parse — no flash of the old page. */
+  requestAnimationFrame(function(){setTimeout(function(){
+    var data=new Uint8Array(buffer.slice(0));
+    pdfjsLib.getDocument({data:data,isEvalSupported:false}).promise.then(function(doc){
+      if(seq!==openingSeq)return;
+      pdfDoc=doc; totalPages=doc.numPages; pageTextCache={};
+      if(saved){
+        currentPage=Math.max(1,Math.min(totalPages,saved.page||1));
+        scale=saved.scale||1; fitMode=saved.fitMode||null; rotation=saved.rotation||0;
+      }else{
+        currentPage=1; rotation=0; fitMode="width";
+      }
+      fileName=name; fileSize=size; fileBuffer=buffer;
+      searchState={query:"",matches:[],index:-1}; $("searchInput").value=""; $("searchCount").textContent="";
+      if($("searchbar").classList.contains("open"))toggleSearch(false);
+      rememberRecent(name,size,buffer,totalPages);
+      prevDoc=null;
+      $("openingState").hidden=true;
+      $("emptyState").style.display="none";
+      $("pageWrap").classList.add("show");
+      $("docTitle").innerHTML="<b>"+esc(name)+"</b>";
+      setControlsEnabled(true);
+      buildThumbnails();
+      return renderCurrent(true);
+    }).then(function(){
+      if(seq!==openingSeq)return;
+      isOpening=false; openingName="";
+      setLoading(false);
+      savePosition(); renderRecent(); showPagePill();
+      toast(t("opened")(name)+" · "+t("pagesCount")(totalPages));
+    }).catch(function(err){
+      console.error(err);
+      failOpening(t("errOpen"),seq);
+    });
+  },30);});
 }
 function setControlsEnabled(on){
   ["firstBtn","prevBtn","nextBtn","lastBtn","pageInput","zoomOutBtn","zoomInBtn","zoomSelect",
-   "fitWidthBtn","fitPageBtn","rotateBtn","searchBtn","downloadBtn","printBtn"]
+   "fitWidthBtn","fitPageBtn","rotateBtn","searchBtn","downloadBtn","printBtn","closeDocBtn"]
    .forEach(function(id){$(id).disabled=!on;});
   $("pageTotal").textContent=on?totalPages:0;
 }
@@ -588,9 +755,18 @@ function computeFitScale(page,mode){
   if(mode==="width")return Math.max(0.2,box.w/base.width);
   return Math.max(0.2,Math.min(box.w/base.width,box.h/base.height));
 }
-function renderCurrent(scrollTop){
+function renderCurrent(scrollTop,preserve){
   if(!pdfDoc)return Promise.resolve();
+  var seq=++renderSeq;
+  var viewer=$("viewer"), anchor=null;
+  if(preserve&&viewer.scrollWidth>0){
+    anchor={
+      x:(viewer.scrollLeft+viewer.clientWidth/2)/viewer.scrollWidth,
+      y:(viewer.scrollTop+viewer.clientHeight/2)/Math.max(1,viewer.scrollHeight)
+    };
+  }
   return pdfDoc.getPage(currentPage).then(function(page){
+    if(seq!==renderSeq)return;
     if(fitMode)scale=computeFitScale(page,fitMode);
     var dpr=Math.min(window.devicePixelRatio||1,2);
     var viewport=page.getViewport({scale:scale*dpr,rotation:rotation});
@@ -604,10 +780,20 @@ function renderCurrent(scrollTop){
     if(renderTask){try{renderTask.cancel();}catch(e){}}
     renderTask=page.render({canvasContext:canvas.getContext("2d"),viewport:viewport});
     return renderTask.promise.then(function(){
+      if(seq!==renderSeq)return;
       renderTask=null;
       drawHighlights(page,scale);
       syncUi();
-      if(scrollTop)$("viewer").scrollTop=0;
+      sheet.classList.remove("page-in"); void sheet.offsetWidth; sheet.classList.add("page-in");
+      if(scrollTop)viewer.scrollTo({top:0,left:Math.max(0,(viewer.scrollWidth-viewer.clientWidth)/2),behavior:"instant"});
+      else if(anchor)viewer.scrollTo({
+        left:Math.max(0,anchor.x*viewer.scrollWidth-viewer.clientWidth/2),
+        top:Math.max(0,anchor.y*viewer.scrollHeight-viewer.clientHeight/2),
+        behavior:"instant"});
+      /* Warm the neighbouring pages so the next turn feels instant. */
+      [currentPage-1,currentPage+1].forEach(function(n){
+        if(n>=1&&n<=totalPages)pdfDoc.getPage(n).catch(function(){});
+      });
     }).catch(function(e){ if(e&&e.name!=="RenderingCancelledException")console.error(e); });
   });
 }
@@ -636,16 +822,18 @@ function syncUi(){
     el.classList.toggle("active",i===currentPage-1);
   });
   var active=document.querySelector(".thumb.active");
-  if(active)active.scrollIntoView({block:"nearest"});
+  if(active)active.scrollIntoView({block:"nearest",behavior:"smooth"});
   updateStatus();
+  if(!isOpening){savePosition();showPagePill();}
 }
 function updateStatus(){
   if(!pdfDoc){
+    if(!isOpening)$("docTitle").innerHTML='<span class="none">'+esc(t("noFile"))+"</span>";
     $("statusFile").textContent=t("noFile");
     $("statusPage").textContent=""; $("statusZoom").textContent="";
     return;
   }
-  $("statusFile").textContent=fileName+" · "+fmtSize(fileSize);
+  $("statusFile").textContent=fileName+" · "+fmtSize(fileSize)+" · "+t("pagesCount")(totalPages);
   $("statusPage").textContent=t("pageOf")(currentPage,totalPages);
   $("statusZoom").textContent=t("zoomLabel")(Math.round(scale*100))+(rotation?" · "+t("rotLabel")(rotation):"");
 }
@@ -656,7 +844,7 @@ function buildThumbnails(){
   var chain=Promise.resolve();
   for(var n=1;n<=totalPages;n++)(function(num){
     var btn=document.createElement("button");
-    btn.type="button"; btn.className="thumb";
+    btn.type="button"; btn.className="thumb"+(num===currentPage?" active":"");
     btn.innerHTML='<span class="frame"></span><span>'+num+"</span>";
     btn.addEventListener("click",function(){goToPage(num);});
     box.appendChild(btn);
@@ -677,10 +865,17 @@ function buildThumbnails(){
 
 /* ── Navigation / zoom / rotate ── */
 function goToPage(n){
-  if(!pdfDoc)return;
+  if(!pdfDoc||isOpening)return;
   n=Math.max(1,Math.min(totalPages,n));
   if(n===currentPage){syncUi();return;}
-  currentPage=n; renderCurrent(true);
+  currentPage=n;
+  /* Reflect the new page instantly; the render catches up a beat later. */
+  $("pageInput").value=currentPage;
+  document.querySelectorAll(".thumb").forEach(function(el,i){
+    el.classList.toggle("active",i===currentPage-1);
+  });
+  updateStatus(); showPagePill();
+  renderCurrent(true);
 }
 $("prevBtn").addEventListener("click",function(){goToPage(currentPage-1);});
 $("nextBtn").addEventListener("click",function(){goToPage(currentPage+1);});
@@ -690,18 +885,50 @@ $("pageInput").addEventListener("change",function(){goToPage(parseInt(this.value
 $("pageInput").addEventListener("keydown",function(e){if(e.key==="Enter"){goToPage(parseInt(this.value,10)||1);this.blur();}});
 
 function setZoom(newScale){
-  if(!pdfDoc)return;
+  if(!pdfDoc||isOpening)return;
   fitMode=null;
   scale=Math.max(0.25,Math.min(4,newScale));
-  renderCurrent(false);
+  renderCurrent(false,true);
 }
 $("zoomInBtn").addEventListener("click",function(){setZoom(scale*1.2);});
 $("zoomOutBtn").addEventListener("click",function(){setZoom(scale/1.2);});
 $("zoomSelect").addEventListener("change",function(){setZoom(parseFloat(this.value));});
-$("fitWidthBtn").addEventListener("click",function(){fitMode="width";renderCurrent(false);});
-$("fitPageBtn").addEventListener("click",function(){fitMode="page";renderCurrent(false);});
+$("fitWidthBtn").addEventListener("click",function(){fitMode="width";renderCurrent(false,true);});
+$("fitPageBtn").addEventListener("click",function(){fitMode="page";renderCurrent(false,true);});
 $("rotateBtn").addEventListener("click",function(){
-  rotation=(rotation+90)%360; renderCurrent(false);
+  rotation=(rotation+90)%360; renderCurrent(false,true);
+});
+/* Back to the welcome screen — nothing stays loaded behind it. */
+$("closeDocBtn").addEventListener("click",function(){
+  if(!pdfDoc)return;
+  savePosition();
+  pdfDoc=null; totalPages=0; currentPage=1; fileName=""; fileSize=0; fileBuffer=null;
+  pageTextCache={}; searchState={query:"",matches:[],index:-1};
+  if($("searchbar").classList.contains("open"))toggleSearch(false);
+  $("pageWrap").classList.remove("show");
+  $("openingState").hidden=true;
+  $("emptyState").style.display="";
+  $("thumbs").innerHTML='<div class="thumbs-empty">'+esc(t("thumbsEmpty"))+"</div>";
+  setControlsEnabled(false);
+  $("pagePill").classList.remove("show");
+  renderRecent(); updateStatus();
+  $("viewer").scrollTo({top:0,left:0,behavior:"instant"});
+  $("openBtnHero").focus();
+});
+/* Ctrl / Cmd + wheel zooms around where you are reading; double-click toggles fit. */
+var wheelZoomAt=0;
+$("viewer").addEventListener("wheel",function(e){
+  if(!(e.ctrlKey||e.metaKey)||!pdfDoc||isOpening)return;
+  e.preventDefault();
+  var now=Date.now();
+  if(now-wheelZoomAt<70)return;
+  wheelZoomAt=now;
+  setZoom(scale*(e.deltaY<0?1.15:1/1.15));
+},{passive:false});
+$("pageSheet").addEventListener("dblclick",function(){
+  if(!pdfDoc||isOpening)return;
+  if(fitMode==="width")setZoom(Math.min(3,scale*1.6));
+  else{fitMode="width";renderCurrent(false,true);}
 });
 $("sidebarBtn").addEventListener("click",function(){
   var sb=$("sidebar"); sb.classList.toggle("hidden");
@@ -909,7 +1136,10 @@ document.addEventListener("keydown",function(e){
     case "End": e.preventDefault(); goToPage(totalPages); break;
     case "+": case "=": e.preventDefault(); setZoom(scale*1.2); break;
     case "-": case "_": e.preventDefault(); setZoom(scale/1.2); break;
-    case "r": case "R": rotation=(rotation+90)%360; renderCurrent(false); break;
+    case "r": case "R": rotation=(rotation+90)%360; renderCurrent(false,true); break;
+    case " ":
+      if(tag==="BUTTON"||tag==="A")return;
+      e.preventDefault(); goToPage(currentPage+(e.shiftKey?-1:1)); break;
   }
 });
 
@@ -1005,6 +1235,10 @@ if(window.innerWidth<=760){
   $("sidebar").classList.add("hidden");
   $("sidebarBtn").classList.remove("on");
 }
+setControlsEnabled(false);
+$("emptyState").style.display="";
+$("pageWrap").classList.remove("show");
+$("openingState").hidden=true;
 applyLang();
 })();
 </script>
