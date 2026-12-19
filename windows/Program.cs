@@ -28,7 +28,17 @@ internal sealed class MainForm : Form
         MinimumSize = new Size(860, 600);
         StartPosition = FormStartPosition.CenterScreen;
         Controls.Add(_webView);
-        Load += async (_, _) => await InitializeAsync();
+        Load += async (_, _) =>
+        {
+            try { await InitializeAsync(); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "RDB PDF Viewer could not start.\n\n" + ex.Message,
+                    "RDB PDF Viewer", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Close();
+            }
+        };
     }
 
     private async Task InitializeAsync()
@@ -56,7 +66,14 @@ internal sealed class MainForm : Form
             catch { }
         };
 
-        string html = ReadEmbeddedHtml();
+        // NavigateToString has a size limit and our bundled viewer is larger,
+        // so write the embedded page to AppData and navigate to the file.
+        string appDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "RDBPdfViewer");
+        Directory.CreateDirectory(appDir);
+        string indexPath = Path.Combine(appDir, "index.html");
+        await File.WriteAllTextAsync(indexPath, ReadEmbeddedHtml());
         core.NavigationCompleted += async (_, e) =>
         {
             if (e.IsSuccess && !string.IsNullOrWhiteSpace(_initialPdf) && File.Exists(_initialPdf))
@@ -64,7 +81,7 @@ internal sealed class MainForm : Form
                 await OpenPdfAsync(_initialPdf);
             }
         };
-        core.NavigateToString(html);
+        core.Navigate(new Uri(indexPath).AbsoluteUri);
     }
 
     private static string ReadEmbeddedHtml()
